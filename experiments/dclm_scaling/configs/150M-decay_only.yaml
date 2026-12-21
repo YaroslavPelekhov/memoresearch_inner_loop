@@ -1,0 +1,145 @@
+seed: 2060
+max_seq_len: 2048
+run_name: tune-150M-decay_only-lr0.002-b80-s2060
+model_path: ${oc.env:DCLM_MODEL_PATH}
+model:
+  name: gigar_causal_lm
+  init_device: cpu
+  pretrained: false
+  pretrained_model_name_or_path: ${model_path}
+  config_overrides:
+    max_position_embeddings: ${max_seq_len}
+    vocab_size: 50304
+    bos_token_id: 0
+    eos_token_id: 0
+    pad_token_id: 0
+    hidden_size: 640
+    intermediate_size: 1728
+    num_attention_heads: 10
+    num_hidden_layers: 16
+    num_key_value_heads: 10
+    rms_norm_eps: 1.0e-05
+    rope_theta: 10000.0
+    initializer_range: 0.02
+    init_type: dclm
+    z_loss_eps: 0.0001
+    apply_qk_norm: true
+    use_cache: false
+    return_dict: false
+    tp_size: 1
+    use_liger: false
+    fused_mlp: false
+    attention_bias: false
+    attention_type: LlamaAttention
+    parallel_embedding_type: EmbeddingParallelEmbedding
+    decoder_layer_module: transfer_decay_only.decoder
+    decoder_layer_type: TransferDecoder_decay_only
+    decoder_layer_kwargs: {}
+    linear_key_head_dim: 128
+    linear_value_head_dim: 128
+    linear_conv_kernel_dim: 4
+    linear_num_key_heads: 4
+    linear_num_value_heads: 4
+parameter_count_bounds:
+- 142407651
+- 145284573
+minimum_gdn_layer_fraction: 0.75
+allow_zero_gdn_baseline: false
+tokenizer:
+  name: ${oc.env:DCLM_TOKENIZER,EleutherAI/gpt-neox-20b}
+global_train_batch_size: 80
+device_train_microbatch_size: 8
+device_eval_batch_size: 8
+tp_size: 1
+sp_size: 1
+varlen_input: false
+enable_async_tp: false
+fsdp_config: null
+max_duration: 768ba
+eval_interval: 192ba
+eval_before_train: skip
+eval_subset_num_batches: 128
+train_loader:
+  name: text
+  eos_token_id: 0
+  sft_mode: false
+  dataset:
+    streams:
+      dclm-baseline:
+        local: ${oc.env:DCLM_MDS_PATH}
+        split: ${oc.env:DCLM_TRAIN_SPLIT,dclm-baseline-1.0}
+    shuffle: true
+    shuffle_algo: py1e
+    shuffle_seed: ${seed}
+    max_seq_len: ${max_seq_len}
+    fim_rate: 0.0
+  drop_last: true
+  num_workers: 4
+eval_loader:
+  name: text
+  eos_token_id: 0
+  sft_mode: false
+  dataset:
+    streams:
+      fixed-heldout:
+        local: ${oc.env:DCLM_SCREEN_MDS_PATH,${oc.env:DCLM_MDS_PATH}}
+        split: ${oc.env:DCLM_SCREEN_VALIDATION_SPLIT,validation}
+    shuffle: false
+    shuffle_seed: 99173
+    max_seq_len: ${max_seq_len}
+    fim_rate: 0.0
+  drop_last: false
+  num_workers: 1
+eval_loader_metric_names:
+- LanguageCrossEntropy
+optimizer:
+  name: decoupled_adamw
+  lr: 0.002
+  betas:
+  - 0.9
+  - 0.95
+  eps: 1.0e-08
+  weight_decay: 0.0001
+scheduler:
+  name: stacked
+  schedule_rows:
+  - - 0.1
+    - 1.0
+    - linear
+  - - 0.9
+    - 1.0
+    - linear
+  - - 1.0
+    - 0.0
+    - cosine
+algorithms:
+  gradient_clipping:
+    clipping_type: norm
+    clipping_threshold: 1.0
+    diagnostics:
+      enabled: true
+      log_interval: 20
+precision: amp_bf16
+dist_timeout: 1800
+zero_nan_grads: false
+progress_bar: false
+log_to_console: true
+console_log_interval: 10ba
+use_clearml: false
+callbacks:
+  speed_monitor:
+    window_size: 10
+  lr_monitor: {}
+  runtime_estimator: {}
+  optimizer_monitor:
+    log_optimizer_metrics: true
+    batch_log_interval: 10
+loggers:
+  tensorboard:
+    log_dir: ${oc.env:AUTORESEARCH_RUN_ROOT,./runs}/tensorboard
+    rank_zero_only: true
+save_folder: null
+load_weights_only: false
+load_strict_model_weights: true
+autoresume: false
+auto_log_hparams: false

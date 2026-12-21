@@ -1,0 +1,70 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCLM • Перенос идей с 150M на 500M</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1521;color:#eaf1fa;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1280px;padding:38px 4%;margin:auto}a,.green,small{color:#75dfc5}header,section{padding:24px 0;border-bottom:1px solid #2c4054}header{padding-top:0}header div,.flex,nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}small{font-size:13px;font-weight:650;letter-spacing:1.6px}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(32px,4vw,52px);margin:24px 0 12px}h2{font-size:28px;margin:6px 0 15px}h3{margin:10px 0;font-size:19px}p,li{color:#b6c8dc;max-width:96ch;margin:9px 0}strong{color:#eff5ff}.kpi,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.box,.kpi>div{background:#121f30;border:1px solid #273a50;padding:17px;border-radius:12px}.kpi b{display:block;color:#f4f8ff;font-size:28px}.kpi div,footer,.sub{font-size:14px;color:#a6bad1}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin:10px 0;font-size:15px}th,td{text-align:right;border-bottom:1px solid #263749;padding:10px 9px}th{font-weight:500;color:#a3bad3}th:first-child,td:first-child{text-align:left}tr:hover{background:#1b3043}button,select{font:inherit;background:#162639;color:#d9e7fa;border:1px solid #34516a;border-radius:8px;padding:7px 13px;cursor:pointer}button.active{background:#77e1c6;border-color:#77e1c6;color:#0b1720}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:16px 0}.neg{color:#ffa995}.pos{color:#72dfc4}svg{width:100%;display:block}svg text{font:13px system-ui;fill:#b5c8dc}svg circle:hover{stroke:white;stroke-width:3}label{color:#a7bbd1;font-size:14px}details summary{cursor:pointer;color:#79e0c3;padding:10px 0}footer{padding:18px 0}li{margin:12px 0}ol{padding-left:22px}a{text-underline-offset:3px}#all{max-height:510px}#all th{position:sticky;top:0;background:#162639} @media(max-width:850px){.kpi{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}main{padding:22px 4%}.box{padding:10px}table{font-size:14px}.kpi b{font-size:23px}}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.box,table{break-inside:avoid}}
+</style>
+<main><header><div><small>DCLM &nbsp; / &nbsp; GIGAR &nbsp; · &nbsp; 19 ДЕКАБРЯ 2026</small><span class="green">● &nbsp; Подбор завершён в 20:05 МСК</span></div>
+<h1>Как меняется качество с размером модели</h1>
+<p>На 150M лучшая модель — базовая. На 500M вариант 0014 уменьшил perplexity на 0,16% при росте времени на 93%. Все прогоны выполнены с одним seed, поэтому такой разрыв стоит перепроверить.</p>
+<div class="kpi"><div><b>48 из 48</b>запусков на двух H200 NVL</div><div><b>125,83 млн</b>токенов на запуск</div><div><b>192</b>замера на валидации</div><div><b id="gpu"></b>GPU-часа без профилей и очереди</div></div></header>
+<section><small>01 &nbsp; / &nbsp; РЕЗУЛЬТАТЫ</small>
+<div class="flex"><h2>Качество и время обучения</h2><nav><button id="s150">150M</button><button id="s500">500M</button></nav></div>
+<p class="sub">Лучший проверенный рецепт каждой модели. CE — кросс-энтропия в натах на токен, меньше лучше. Δ = CE базы − CE модели при одинаковых LR и batch.</p>
+<div class="scroll" id="best"></div>
+<div class="flex"><div class="legend" id="legend"></div><label>Глобальный batch &nbsp;<select id="batch"><option>80</option><option>160</option></select></label><label>LR для правого графика &nbsp;<select id="lr"></select></label></div>
+<div class="pair"><div class="box"><h3>Финальная CE по learning rate</h3><div id="chart1"></div><p class="sub">Ось LR логарифмическая. Точки показывают все измеренные настройки выбранного batch.</p></div>
+<div class="box"><h3>Выигрыш относительно базы</h3><div id="chart2"></div><p class="sub">По горизонтали — доля пройденных токенов. Выше нуля модель опережает базу. Только последняя точка прошла спад LR.</p></div></div>
+<p id="note"></p>
+<details><summary>Посмотреть все 48 запусков и промежуточные оценки</summary><div id="all" class="scroll"></div></details>
+</section>
+<section><small>02 &nbsp; / &nbsp; РАННИЙ ОТБОР</small><h2>Что можно выбрать на четверти обучения</h2>
+<p>Во всех шести группах «размер × архитектура» лучшая пара LR и batch определилась к первому замеру. При выборе архитектуры с одинаковыми настройками результат менее устойчив.</p>
+<div class="scroll" id="early"></div><p class="sub">16 троек моделей с общими размером, LR и batch. Потеря — среднее превышение итоговой CE над минимумом тройки, если выбрать раннего лидера. Это ретроспективная проверка на одном seed.</p>
+</section>
+<section><small>03 &nbsp; / &nbsp; ПЕРЕНОС С 150M НА 500M</small><h2>Знак эффекта сохранился в 5 случаях из 8</h2>
+<p>Сравниваем только общие настройки. Средняя абсолютная ошибка прямого переноса Δ равна <strong id="mae"></strong>. Если всем идеям заранее приписать нулевой выигрыш, ошибка составит <strong id="zero"></strong>.</p>
+<div id="transfer" class="scroll"></div>
+<p>Показательный случай — 0014 при LR 0,0004 и batch 80. Отставание на малой модели сменилось преимуществом на большой. Два размера и один seed пока не позволяют отделить перенос от разброса между запусками.</p></section>
+<section><small>04 &nbsp; / &nbsp; ПРОВЕРКА ЗАКОНА МАСШТАБИРОВАНИЯ</small><h2>Почему для прогноза нужна третья точка</h2>
+<p>При одном бюджете D закон L = E + A·N<sup>−α</sup> + B·D<sup>−β</sup> сводится к L = C + A·N<sup>−α</sup>. Для каждого выбранного α подбираем C и A точно по двум измерениям базы. Меняйте правило выбора LR и сравните результат.</p>
+<label>Выбор настроек &nbsp;<select id="rule"><option value="grid">Лучшие на каждом размере</option><option value="fixed">Общие LR 0,001 и batch 80</option></select></label>
+<div id="curves" class="scroll"></div><p class="sub">Значения на 275M, 1B и 3B — сценарии при тех же 125,83 млн токенов. Разброс сценариев не является доверительным интервалом. α задан вручную. В расчёте используются точные числа параметров.</p>
+<p>Следующий тест — замерить 275M с общим рецептом и отдельным подбором. Зафиксировать прогноз на 1B до старта этой ступени. Затем проверить ошибку на 1B и оставить 3B для независимого теста. Для MoE отдельно нужны активные веса и стоимость повторных проходов.</p></section>
+<section><small>05 &nbsp; / &nbsp; СЛЕДУЮЩИЕ ЭКСПЕРИМЕНТЫ</small><h2>Сначала найти границу по LR</h2>
+<ol><li><strong>4 запуска базы, около 55 минут на двух H200.</strong> На 500M проверить LR 0,0014 и 0,002. На 150M — 0,0028 и 0,004. Сохранить batch 80. Если loss всё ещё снижается, продолжить поиск границы. При расходимости зафиксировать неудачу и сузить интервал.</li>
+<li><strong>Повторить сетку для 0005 и 0014.</strong> Все 12 запусков займут около 3 ч 47 мин без очереди при прежней скорости. Проверить соседний batch 48 отдельно. При двух GPU и микробатче 8 это 3 накопления и 1280 шагов на тот же бюджет.</li>
+<li><strong>Отделить изменение архитектуры от стоимости.</strong> У 0005 и 0014 общие изменения запроса и затухания. В 0014 добавлены раздельные вентили, ограничение нормы и другое ядро. Сравнить 0014 с 0005 при одинаковом LR и профилировать блоки до упрощения. Затем проверить вариант с изменённым только запросом.</li>
+<li><strong>Перепроверить на новых seed.</strong> Для проверки переноса заморозить рецепт на каждой ступени, использовать одинаковые seed 2062–2064 у моделей в паре и отдельную валидацию. Для длинного обучения нужны замеры после спада LR на каждом горизонте.</li></ol>
+<p class="sub">Это план. Новые GPU-задания не поставлены в очередь.</p></section>
+<footer>Данные пилота · seed 2060 · длина 2048 · BF16 · AdamW · 10% прогрев, 80% постоянный LR, 10% спад · 128 батчей валидации на замер. Память — максимальная общая занятость одной GPU, включая служебные контексты. Время включает запуск и валидацию.<br><br>
+Методика подбора и проверки на новых размерах — <a href="https://arxiv.org/pdf/2608.11859#page=23">Small-Scale Experiments, приложение B</a>. Учёт бюджета и оценка способностей — <a href="https://arxiv.org/pdf/2612.17333#page=7">Mini-Frontier-Lab, §3.3</a>.</footer></main>
+<script>
+const data=/*DATA*/null, $=x=>document.getElementById(x), f=(v,n=5)=>v.toFixed(n).replace('.',','), names={canonical:'База',idea_0005:'0005',idea_0014:'0014'},colors={canonical:'#8bb7ff',idea_0005:'#d1a6ff',idea_0014:'#76dfc2'},arms=Object.keys(names);
+const name=a=>'<span style="color:'+colors[a]+'">● '+names[a]+'</span>',fmt=v=>String(v).replace('.',','),delta=x=>'<span class="'+(x>0?'pos':x<0?'neg':'')+'">'+(x>0?'+':'')+f(x,6)+'</span>';
+function table(id,heads,rs){$(id).innerHTML='<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function plot(id,labels,sets,log){
+ const all=sets.flatMap(s=>s.v),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.12||.001,y=v=>225-196*(v-lo+pad)/(hi-lo+2*pad),xs=labels.map((v,i)=>88+384*(log?Math.log(v/labels[0])/Math.log(labels.at(-1)/labels[0]):i/(labels.length-1)));
+ let h='<svg viewBox="0 0 514 266" role="img" aria-label="'+$(id).previousElementSibling.textContent+'">';
+ for(let j=0;j<=4;j++){const v=lo-pad+(hi-lo+2*pad)*j/4;h+='<path stroke="#30455b" d="M88 '+y(v)+'H472"/><text x="79" y="'+(y(v)+4)+'" text-anchor="end">'+f(v,log?3:4)+'</text>'}
+ labels.forEach((v,i)=>h+='<text x="'+xs[i]+'" y="250" text-anchor="middle">'+fmt(v)+(log?'':'%')+'</text>');
+ sets.forEach(s=>{h+='<polyline stroke="'+colors[s.a]+'" stroke-width="2.4" fill="none" points="'+s.v.map((v,i)=>xs[i]+','+y(v)).join(' ')+'"/>';s.v.forEach((v,i)=>h+='<circle cx="'+xs[i]+'" cy="'+y(v)+'" r="4.3" fill="'+colors[s.a]+'"><title>'+names[s.a]+' · '+fmt(labels[i])+' · '+f(v,7)+'</title></circle>')});$(id).innerHTML=h+'</svg>'
+}
+let size='500M';
+function draw(reset){
+ const s=data.rows.filter(r=>r.size===size&&r.b===+$('batch').value),ls=[...new Set(s.map(r=>r.lr))].sort((a,b)=>a-b);
+ if(reset){$('lr').innerHTML=ls.map(v=>'<option value="'+v+'">'+fmt(v)+'</option>').join('');$('lr').value=ls.at(-1)}
+ for(let n of [150,500])$('s'+n).classList.toggle('active',size===n+'M');
+ const best=data.best.filter(r=>r.size===size),get=(a,l)=>s.find(r=>r.lr===l&&r.arm===a);
+ table('best',['Модель','LR','Batch','CE ↓','Δ','PPL ↓','Минуты','Токенов/с','ГиБ'],best.map(r=>[name(r.arm),fmt(r.lr),r.b,f(r.loss[3],6),delta(r.delta),f(r.ppl,3),f(r.minutes,2),r.speed.toLocaleString('ru'),f(r.peak,1)]));
+ plot('chart1',ls,arms.map(a=>({a,v:ls.map(l=>get(a,l).loss[3])})),true);
+ const l=+$('lr').value,base=get('canonical',l);
+ plot('chart2',[25,50,75,100],arms.map(a=>({a,v:get(a,l).loss.map((v,i)=>base.loss[i]-v)})),false);
+ $('note').innerHTML='При LR '+fmt(l)+' и batch '+base.b+' итоговый выигрыш 0005 равен '+delta(get('idea_0005',l).delta)+', а 0014 — '+delta(get('idea_0014',l).delta)+'.';
+}
+function curves(){table('curves',['Допущение α','150M факт','500M факт','275M расчёт','1B расчёт','3B расчёт'],data.curves.filter(r=>r.recipe===$('rule').value).map(r=>[fmt(r.alpha),...r.anchors.map(v=>f(v)),...r.estimates.map(v=>f(v))]))}
+$('gpu').textContent=f(data.gpu_hours,2);$('mae').textContent=f(data.mae,5);$('zero').textContent=f(data.zero,5);$('legend').innerHTML=arms.map(name).join('');
+table('early',['Пройдено','Верный рецепт','Верный лидер','Лидер в топ-2','Потеря CE'],data.early.map(r=>[r.part+'%',r.recipe+'/6',r.top1+'/16',r.top2+'/16',f(r.regret,6)]));
+table('transfer',['Идея','LR','Batch','Δ на 150M','Δ на 500M','Знак'],data.transfer.map(r=>[name(r.arm),fmt(r.lr),r.b,delta(r.x),delta(r.y),r.x*r.y>0?'совпал':'изменился']));
+table('all',['Размер','Модель','LR','Batch','25%','50%','75%','100%','Минуты','ГиБ'],data.rows.map(r=>[r.size,name(r.arm),fmt(r.lr),r.b,...r.loss.map(v=>f(v,6)),f(r.minutes,2),f(r.peak,1)]));
+$('s150').onclick=()=>{size='150M';draw(true)};$('s500').onclick=()=>{size='500M';draw(true)};$('batch').onchange=()=>draw(false);$('lr').onchange=()=>draw(false);$('rule').onchange=curves;draw(true);curves();
+</script></html>

@@ -1,0 +1,87 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DCLM • Проверка на 275M и 66 обучений</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1521;color:#eaf1fa;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1280px;padding:38px 4%;margin:auto}a,.green,small{color:#75dfc5}header,section{padding:24px 0;border-bottom:1px solid #2c4054}header{padding-top:0}header div,.flex,nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}small{font-size:13px;font-weight:650;letter-spacing:1.6px}h1,h2,h3{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(32px,4vw,52px);margin:24px 0 12px}h2{font-size:28px;margin:6px 0 15px}h3{margin:10px 0;font-size:19px}p,li{color:#b6c8dc;max-width:96ch;margin:9px 0}strong{color:#eff5ff}.kpi,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:22px 0 8px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.box,.kpi>div{background:#121f30;border:1px solid #273a50;padding:17px;border-radius:12px}.kpi b{display:block;color:#f4f8ff;font-size:28px}.kpi div,footer,.sub{font-size:14px;color:#a6bad1}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin:10px 0;font-size:15px}th,td{text-align:right;border-bottom:1px solid #263749;padding:10px 9px}th{font-weight:500;color:#a3bad3}th:first-child,td:first-child{text-align:left}tr:hover{background:#1b3043}button,select{font:inherit;background:#162639;color:#d9e7fa;border:1px solid #34516a;border-radius:8px;padding:7px 13px;cursor:pointer}button.active{background:#77e1c6;border-color:#77e1c6;color:#0b1720}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:16px 0}.neg{color:#ffa995}.pos{color:#72dfc4}svg{width:100%;display:block}svg text{font:13px system-ui;fill:#b5c8dc}svg circle:hover{stroke:white;stroke-width:3}label{color:#a7bbd1;font-size:14px}details summary{cursor:pointer;color:#79e0c3;padding:10px 0}footer{padding:18px 0}li{margin:12px 0}ol{padding-left:22px}a{text-underline-offset:3px}#all{max-height:510px}#all th{position:sticky;top:0;background:#162639} @media(max-width:850px){.kpi{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}main{padding:22px 4%}.box{padding:10px}table{font-size:14px}.kpi b{font-size:23px}}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.box,table{break-inside:avoid}}
+</style>
+<style>
+h2{margin-top:10px}.kpi b{font-size:25px}.kpi>div{font-size:13px}nav{gap:9px}.sub{margin-top:12px}.caps{color:#87abdb;font-size:14px;letter-spacing:1px}select{max-width:100%}#full{max-height:560px;overflow:auto}#full th{position:sticky;top:0;background:#18283b}#full tr{cursor:pointer}#full tr.selected{background:#224055}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:15px 0}.grid>div{min-width:0}.hint{border-left:3px solid #75dfc5;padding-left:16px;margin:18px 0}button:hover{border-color:#75dfc5}svg circle{cursor:pointer}.box h3{margin-top:0}.mono{font:14px ui-monospace,monospace}td,th{padding:10px 8px}.muted{color:#98adc6}svg text{font-size:14px}.date{color:#9fb6d3;font-size:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+<main><header><div><small>DCLM &nbsp; / &nbsp; GIGAR &nbsp; · &nbsp; 20.12.2026</small><span class="date">Зафиксированные результаты двух серий · последний финиш в 07:03:56 МСК</span></div>
+<h1>Проверка прогноза на 275M</h1>
+<p>При общем рецепте базовая модель получила CE <strong>4,03866</strong>. Это на 0,00318 лучше ближайшего сценария. После подбора LR и batch удалось снизить CE ещё на 0,13634 при том же числе токенов.</p>
+<div class="kpi"><div><b>48 + 18</b>завершённых обучений</div><div><b>264</b>замера валидации</div><div><b>8,30 млрд</b>токенов с учётом повторов</div><div><b>35,43</b>GPU-часа обучения и оценки</div></div>
+<p class="sub">Отдельно выполнено 6 коротких профилей. В расчётах ниже один seed 2060, длина 2 048, 125 829 120 токенов на прогон, 2 × H200 NVL. CE — кросс-энтропия в натах на токен, PPL = exp(CE). Меньше лучше.</p></header>
+<section><small>01 &nbsp; / &nbsp; БАЗОВАЯ МОДЕЛЬ</small><h2>Одинаковый рецепт и лучшие найденные настройки</h2>
+<div id="sizes" class="scroll"></div>
+<div class="grid"><div class="box"><h3>Финальный loss на валидации</h3><div id="sizeplot"></div><div class="legend"><span style="color:#92b8ff">● LR 0,001 · batch 80</span><span class="green">● Лучшие на каждом размере</span></div></div>
+<div class="box"><h3>Как читать результат</h3><p>При общем рецепте переход от 275M к 500M снижает CE на 0,07830. При сравнении лучших найденных настроек разрыв составляет всего 0,01233.</p><p>275M потребовала 14 мин 11 с, 500M — 19 мин 23 с. У 500M ещё не было запуска с LR 0,002 и batch 48 в этих двух сериях.</p><p class="sub">Бюджет 125,83 млн токенов соответствует 0,87 / 0,45 / 0,25 токена на параметр. Эти короткие запуски измеряют раннее обучение.</p></div></div>
+<p class="hint">При фиксированных LR и размере batch 48 выиграл у 80 во всех 6 парах. Число обновлений при этом выросло с 768 до 1 280. Совместное влияние этих факторов ещё предстоит разделить.</p></section>
+<section><small>02 &nbsp; / &nbsp; ПРОГНОЗ И ФАКТ</small><h2>Три сценария для промежуточного размера</h2>
+<div class="flex"><p>При фиксированном числе токенов используем L(N) = C + A·N<sup>−α</sup>. Для каждого α коэффициенты C и A определены по 150M и 500M.</p><label>LR при batch 80 &nbsp;<select id="recipe"><option value="0.001">0,001</option><option value="0.0014">0,0014</option><option value="0.002">0,002</option></select></label></div>
+<p id="pre" class="green"></p><div class="scroll" id="scenarios"></div>
+<p>Только для LR 0,001 три значения α зафиксировали до измерения 275M. Факт оказался ниже всех трёх. При LR 0,002 ближе всего уже α = 0,3. Этого недостаточно для выбора универсального показателя степени.</p>
+<p class="sub">Это интерполяция между двумя размерами. Проверка экстраполяции потребует заранее заморозить прогноз для 1B. Логарифмическую интерполяцию добавили после получения результата для сравнения.</p></section>
+<section><small>03 &nbsp; / &nbsp; ЧТЕНИЕ И ЗАТУХАНИЕ ПАМЯТИ</small>
+<div class="flex"><h2>По отдельности и вместе</h2><nav><button id="a150">150M</button><button id="a500" class="active">500M</button></nav></div><p id="caption"></p>
+<div id="effects" class="scroll"></div><p class="hint" id="interaction"></p>
+<p>На 500M у <strong>decay_only</strong> почти такой же результат, как у <strong>query_only</strong>, с экономией 3 мин 33 с. В 0005 оба изменения работают вместе, и выигрыш уменьшается. В 0014 дополнительно меняются правила стирания, записи и вычислительное ядро.</p>
+<p class="sub">Δ = CE базы − CE модели на том же рецепте. Положительное значение означает улучшение. При переходе от 150M к 500M меняется также LR, поэтому смену знака нельзя приписать только масштабу.</p></section>
+<section><small>04 &nbsp; / &nbsp; ИССЛЕДОВАТЕЛЬ РЕЗУЛЬТАТОВ</small><h2>Все 66 обучений</h2>
+<div class="flex"><nav><label>Серия <select id="series"><option value="">Обе</option><option value="1">Пилот · 48</option><option value="2">Новая · 18</option></select></label><label>Размер <select id="size"><option value="">Все</option><option>150M</option><option>275M</option><option>500M</option></select></label><label>Модель <select id="arm"></select></label><label>Batch <select id="batch"><option value="">Все</option><option>48</option><option>80</option><option>160</option></select></label></nav><button id="reset">Сбросить</button></div>
+<div class="legend" id="legend"></div>
+<div class="grid"><div class="box"><h3>Время на двух H200 и итоговая CE</h3><div id="points"></div><p class="sub">По горизонтали — минуты, по вертикали — CE. Нажмите на точку или строку, чтобы открыть кривую обучения.</p></div>
+<div class="box"><h3 id="picked">Кривая обучения</h3><div id="traj"></div><p class="sub" id="details"></p></div></div>
+<div class="flex"><p id="count"></p><label>Порядок <select id="sort"><option value="loss">По CE</option><option value="time">По времени</option><option value="date">По дате запуска</option></select></label></div><div class="scroll" id="full"></div>
+<p class="sub">Время включает инициализацию и валидацию. Память — пиковая общая занятость одной карты. Последний замер CE сделан после спада LR, остальные три — до спада.</p></section>
+<section><small>05 &nbsp; / &nbsp; СЛЕДУЮЩАЯ СЕРИЯ</small><h2>Проверка при одинаковом LR и batch</h2>
+<p>План от 20 декабря, 10:39 МСК. Результаты активной очереди в этот снимок не входят.</p><ol>
+<li>18 коротких запусков и 3 готовых результата. Сравнить базу, чтение и затухание на всех трёх размерах при LR 0,002 и batch 48. Для базы и затухания проверить ещё два LR на каждый размер.</li>
+<li>По полным парам выбрать второй LR с минимальной средней CE двух моделей, сохранив общий LR 0,002. Если обязательной пары нет, переход к длинному этапу приостанавливается.</li>
+<li>12 запусков с нуля на seed 2061. Две модели × три размера × два LR. По 501 350 400 токенов, 5 100 обновлений и четыре оценки. Этот этап проверяет совместный перенос на другой seed и больший бюджет.</li></ol>
+<details><summary>Показать 18 коротких запусков</summary><div class="scroll" id="plan"></div></details>
+<p class="hint">Для дальнейшего исследования нужны несколько конечных бюджетов при одном и том же seed, повторы на 2062–2064, отдельная финальная выборка и проверка на 1B. На 30–35B MoE дополнительно понадобятся активные параметры, число проходов и стоимость маршрутизации.</p></section>
+<footer>Методика · <a href="https://arxiv.org/pdf/2608.11859#page=23">Small-Scale Experiments, приложение B</a> · <a href="https://arxiv.org/pdf/2612.17333#page=7">Mini-Frontier-Lab, §3.3</a><br>У всех 66 запусков проверены четыре точки CE, обе карты и завершение последнего шага. В 2 148 замерах диагностики градиентов не зарегистрированы NaN или Inf. Отдельная тестовая точность и MMLU не измерялись.</footer></main>
+<script>
+const D=/*DATA*/null,R=D.data,$=id=>document.getElementById(id),fmt=(x,n=5)=>x.toFixed(n).replace('.',','),num=x=>String(x).replace('.',','),sgn=x=>'<span class="'+(x>0?'pos':x<0?'neg':'')+'">'+(x>0?'+':'')+fmt(x,6)+'</span>';
+const colors={canonical:'#91b9ff',query_only:'#efbd72',decay_only:'#74e0c5',idea_0005:'#d0aaff',idea_0014:'#ff949f'},N={canonical:'База',query_only:'Query',decay_only:'Decay',idea_0005:'0005',idea_0014:'0014'},name=a=>'<span style="color:'+colors[a]+'">● '+N[a]+'</span>',loss=r=>r.losses[3],dur=r=>Math.floor(Math.round(r.seconds)/60)+'м '+Math.round(r.seconds)%60+'с';
+function table(id,hs,rows){$(id).innerHTML='<table><thead><tr>'+hs.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function plot(id,groups,labels,wide=false){
+ const all=groups.flatMap(g=>g.v),ys=all.map(p=>p.y),xs=all.map(p=>p.x),lo=Math.min(...ys),hi=Math.max(...ys),xmin=Math.min(...xs),xmax=Math.max(...xs),w=wide?640:440,span=(hi-lo)||.01,pad=span*.12,x=a=>xmin===xmax?w/2:72+(w-117)*(a-xmin)/(xmax-xmin),y=b=>229-207*(b-lo+pad)/(hi-lo+2*pad);
+ let h='<svg viewBox="0 0 '+w+' 272" role="img">';
+ for(let j=0;j<=4;j++){let v=lo-pad+(hi-lo+2*pad)*j/4;h+='<path stroke="#34495f" d="M66 '+y(v)+'H'+(w-34)+'"/><text x="60" y="'+(y(v)+5)+'" text-anchor="end">'+fmt(v,3)+'</text>'}
+ const ticks=labels?labels.map((s,j)=>[j,s]):(xmin===xmax?[[xmin,fmt(xmin,1)]]:Array.from({length:6},(_,i)=>{const a=xmin+(xmax-xmin)*i/5;return[a,fmt(a,1)]}));
+ ticks.forEach(([v,label])=>h+='<text x="'+x(v)+'" y="256" text-anchor="middle">'+label+'</text>');
+ groups.forEach(g=>{if(labels)h+='<polyline stroke="'+g.c+'" stroke-width="2.5" fill="none" points="'+g.v.map(p=>x(p.x)+','+y(p.y)).join(' ')+'"/>';g.v.forEach(p=>{h+='<circle '+(p.id?'data-job="'+p.id+'"':'')+' cx="'+x(p.x)+'" cy="'+y(p.y)+'" r="'+(p.selected?8:5)+'" fill="'+g.c+'" stroke="'+(p.selected?'white':'#172336')+'" stroke-width="1.5"><title>'+(p.id||'CE')+' · '+fmt(p.y,6)+'</title></circle>'})});$(id).innerHTML=h+'</svg>'
+}
+const sizes=['150M','275M','500M'],canonical=R.filter(r=>r.arm==='canonical'),best=sizes.map(s=>canonical.filter(r=>r.size===s).sort((a,b)=>loss(a)-loss(b))[0]),fixed=sizes.map(s=>canonical.find(r=>r.size===s&&r.global_batch===80&&r.lr===.001));
+table('sizes',['Размер','Параметры','CE общая','Лучшая CE','LR','Batch','PPL','Время','ГиБ'],best.map((r,i)=>[r.size,r.parameters.toLocaleString('ru'),fmt(loss(fixed[i])),fmt(loss(r)),num(r.lr),r.global_batch,fmt(r.ppl,2),dur(r),fmt(r.gpu_gib,1)]));
+plot('sizeplot',[fixed,best].map((rs,i)=>({c:i?colors.decay_only:colors.canonical,v:rs.map((r,x)=>({x,y:loss(r)}))})),sizes,true);
+function forecast(){const l=+$('recipe').value;$('pre').textContent=l===.001?'Три предварительных сценария и ретроспективная проверка по log N':'Ретроспективная проверка чувствительности к LR';
+ table('scenarios',['Метод','Расчёт для 275M','Факт','Абс. ошибка','Когда рассчитан'],D.compare.filter(c=>c.lr===l).map(c=>[c.alpha?'α = '+num(c.alpha):'По log N',fmt(c.p,6),fmt(c.y,6),fmt(c.error,6),c.pre?'До запуска':'После запуска']))}
+$('recipe').onchange=forecast;forecast();
+function effects(s){const l=s==='150M'?.002:.001,rs=R.filter(r=>r.size===s&&r.global_batch===80&&r.lr===l);
+ for(let i of ['150','500'])$('a'+i).classList.toggle('active',s===i+'M');
+ $('caption').textContent=s+' · LR '+num(l)+' · batch 80 · одинаковый бюджет токенов';
+ table('effects',['Модель','CE','Δ','PPL','Время','Токенов/с','ГиБ'],Object.keys(N).map(a=>rs.find(r=>r.arm===a)).map(r=>[name(r.arm),fmt(loss(r),6),sgn(r.delta),fmt(r.ppl,3),dur(r),Math.round(r.tokens_per_s).toLocaleString('ru'),fmt(r.gpu_gib,1)]));
+ $('interaction').innerHTML='Эффект сочетания = Δ 0005 − Δ Query − Δ Decay = '+sgn(D.ablations[s].interaction)+'. '+(s==='500M'?'Вместе изменения дали меньше суммы отдельных выигрышей.':'Совместная потеря меньше суммы двух отдельных потерь, но база всё ещё впереди.')}
+$('a150').onclick=()=>effects('150M');$('a500').onclick=()=>effects('500M');effects('500M');
+$('legend').innerHTML=Object.keys(N).map(name).join('');$('arm').innerHTML='<option value="">Все</option>'+Object.keys(N).map(a=>'<option value="'+a+'">'+N[a]+'</option>').join('');
+let selected=best[1].job;
+function render(){
+ const rows=R.filter(r=>['size','series','arm','batch'].every(k=>!$(k).value||String(r[k==='batch'?'global_batch':k])===$(k).value));
+ const fn={loss,time:r=>r.seconds,date:r=>r.started}[$('sort').value];rows.sort((a,b)=>fn(a)-fn(b));
+ $('count').textContent=rows.length+' из 66';$('picked').textContent='Кривая обучения';$('details').textContent='';
+ if(!rows.length){$('points').textContent='Для этого сочетания запусков нет.';$('traj').innerHTML=$('full').innerHTML='';return}
+ const r=rows.find(r=>r.job===selected)||rows[0];selected=r.job;
+ plot('points',Object.keys(N).map(a=>({c:colors[a],v:rows.filter(t=>t.arm===a).map(t=>({x:t.seconds/60,y:loss(t),id:t.job,selected:t.job===selected}))})),null,true);
+ $('picked').innerHTML=name(r.arm)+' · '+r.size+' · '+num(r.lr)+' / '+r.global_batch;
+ plot('traj',[{c:colors[r.arm],v:r.losses.map((y,x)=>({x,y}))}],['25%','50%','75%','100%']);
+ $('details').innerHTML='Финальная CE '+fmt(loss(r),6)+' · PPL '+fmt(r.ppl,3)+' · Δ '+sgn(r.delta);
+ table('full',['Размер','Модель','LR','Batch','25%','50%','75%','100%','Δ','Минуты','ГиБ'],rows.map(t=>[t.size,name(t.arm),num(t.lr),t.global_batch,...t.losses.map(v=>fmt(v)),sgn(t.delta),fmt(t.seconds/60,2),fmt(t.gpu_gib,1)]));
+ document.querySelectorAll('#full tbody tr').forEach((tr,i)=>{tr.classList.toggle('selected',rows[i].job===selected);tr.onclick=()=>{selected=rows[i].job;render()}});
+ document.querySelectorAll('#points circle').forEach(pt=>pt.onclick=()=>{selected=pt.dataset.job;render()})
+}
+for(let k of ['size','series','arm','batch','sort'])$(k).onchange=render;
+$('reset').onclick=()=>{for(let k of ['size','series','arm','batch','sort'])$(k).selectedIndex=0;selected=best[1].job;render()};render();
+table('plan',['№','Размер','Модель','LR','Batch','Шагов'],D.plan.map((r,i)=>[i+1,r.size,name(r.arm),num(r.lr),r.global_batch,r.steps]));
+</script></html>
